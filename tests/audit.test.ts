@@ -222,4 +222,13 @@ describe('auditSecretsText', () => {
     expect(rules).toContain('no-github-token');
     expect(rules).toContain('no-secret-key');
   });
+
+  it('detects non-noreply email addresses while allowing GitHub noreply', () => {
+    const sample = [
+      ['mail=alice', '@', 'example.org'].join(''),
+      ['ok=12345+demo', '@', 'users.noreply.github.com'].join('')
+    ].join('\n');
+    const rules = auditSecretsText('README.md', sample).map((f) => f.rule);
+    expect(rules).toEqual(['no-personal-email']);
+  });
 });

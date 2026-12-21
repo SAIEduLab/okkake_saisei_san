@@ -84,7 +84,7 @@ jobs:
         with:
           name: coverage-report
           path: coverage/
-          retention-days: 14
+          retention-days: 3
           if-no-files-found: ignore
 
   e2e-chromium:
@@ -114,7 +114,7 @@ jobs:
           path: |
             playwright-report/
             test-results/
-          retention-days: 14
+          retention-days: 3
           if-no-files-found: ignore
 
   build-reproducibility:
@@ -147,5 +147,5 @@ jobs:
           path: |
             dist/おっかけ再生さん.html
             dist/index.html
-          retention-days: 14
+          retention-days: 3
           if-no-files-found: error

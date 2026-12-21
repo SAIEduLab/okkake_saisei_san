@@ -961,6 +961,14 @@ const SECRET_RULES: readonly { rule: string; pattern: RegExp; detail: string }[]
     rule: 'no-secret-key',
     pattern: new RegExp(['\\bs', 'k-[A-Za-z0-9_-]{20,}'].join(''), 'g'),
     detail: 'シークレットキーの可能性があります。'
+  },
+  {
+    rule: 'no-personal-email',
+    pattern: new RegExp(
+      ['\\b[A-Za-z0-9._%+-]+@', '(?!users\\.noreply\\.', 'github\\.com\\b)', '[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b'].join(''),
+      'gi'
+    ),
+    detail: 'GitHub 公式 noreply 以外のメールアドレスが含まれています。'
   }
 ];
 
