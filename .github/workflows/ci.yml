@@ -1,0 +1,151 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 0 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  typecheck-and-lint:
+    name: Typecheck & Lint (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+      - name: Install latest compatible tools (no lockfile)
+        run: npm install --no-package-lock
+      - name: Strict TypeScript check (app & node)
+        run: npm run typecheck
+      - name: Oxlint type-aware check (zero warnings)
+        run: npm run lint
+
+  independent-audit:
+    name: Independent Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+      - name: Install latest compatible tools (no lockfile)
+        run: npm install --no-package-lock
+      - name: Build single-file HTML
+        run: npm run build
+      - name: Run independent static, config, dist, test, and secret audit
+        run: npm run audit
+
+  unit-and-integration:
+    name: Unit & Integration (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+      - name: Install latest compatible tools (no lockfile)
+        run: npm install --no-package-lock
+      - name: Build single-file HTML
+        run: npm run build
+      - name: Run Vitest with coverage thresholds
+        run: npm run test:coverage
+      - name: Upload coverage artifact
+        if: always() && matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v6
+        with:
+          name: coverage-report
+          path: coverage/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  e2e-chromium:
+    name: E2E Chromium (Fake Camera & Mic)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+      - name: Install latest compatible tools (no lockfile)
+        run: npm install --no-package-lock
+      - name: Build single-file HTML
+        run: npm run build
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Run Playwright E2E tests
+        run: npm run test:e2e
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  build-reproducibility:
+    name: Build Reproducibility & Artifact
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+      - name: Install latest compatible tools (no lockfile)
+        run: npm install --no-package-lock
+      - name: First build and checksum
+        run: |
+          npm run build
+          sha256sum dist/index.html "dist/おっかけ再生さん.html" > "$RUNNER_TEMP/build1.sha256"
+      - name: Clean second build and checksum comparison
+        run: |
+          rm -rf dist
+          npm run build
+          sha256sum dist/index.html "dist/おっかけ再生さん.html" > "$RUNNER_TEMP/build2.sha256"
+          diff -u "$RUNNER_TEMP/build1.sha256" "$RUNNER_TEMP/build2.sha256"
+      - name: Upload deliverable single-file HTML
+        uses: actions/upload-artifact@v6
+        with:
+          name: okkake-saisei-san-html
+          path: |
+            dist/おっかけ再生さん.html
+            dist/index.html
+          retention-days: 14
+          if-no-files-found: error

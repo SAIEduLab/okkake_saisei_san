@@ -1,0 +1,8 @@
+version: 2
+updates:
+  # npm 開発依存は package.json で >= 下限指定し、CI の週次スケジュールで最新追従を検証する方針のため
+  # GitHub Actions の更新のみ Dependabot で管理する。
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

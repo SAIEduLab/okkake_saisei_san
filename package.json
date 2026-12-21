@@ -1,0 +1,33 @@
+{
+  "name": "okkake_saisei_san",
+  "version": "0.2.0",
+  "description": "おっかけ再生さん — 完全オフライン・単一HTMLで動作する遅延再生（タイムシフトミラー）Webアプリ",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=26.15.1"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit",
+    "lint": "oxlint --type-aware --deny-warnings",
+    "build": "node scripts/build.ts",
+    "audit": "node scripts/audit.ts",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "check": "npm run typecheck && npm run lint && npm run build && npm run audit && npm run test",
+    "verify:all": "npm run check && npm run test:coverage && npm run test:e2e"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@playwright/test": ">=1.66.1",
+    "@types/node": ">=26.6.12",
+    "@vitest/coverage-v8": ">=5.1.2",
+    "esbuild": ">=0.28.2",
+    "oxlint": ">=1.98.0",
+    "oxlint-tsgolint": ">=7.1.2000",
+    "typescript": ">=7.1.2",
+    "vitest": ">=5.1.2"
+  }
+}

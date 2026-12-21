@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+package-lock.json
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+.env
+.env.*
