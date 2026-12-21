@@ -56,4 +56,4 @@ npm run verify:all     # 上記すべてを一括実行
 
 ## ライセンス
 
-[MIT License](./LICENSE)
+[MIT No Attribution (MIT-0)](./LICENSE)
